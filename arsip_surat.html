@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sistem Management Surat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sidebar-bg:  #005ba5;
+      --sidebar-w:   210px;
+      --main-bg:     #008cff;
+      --nav-hover:   #008cff;
+      --nav-active:  #008cff;
+      --accent:      #2d5a1b;
+      --text-dark:   #1a1a1a;
+      --text-mid:    #555;
+      --text-light:  #888;
+      --radius:      10px;
+      --icon-box:    #00ff66;
+    }
+
+    html, body { height: 100%; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      background: var(--main-bg);
+    }
+
+    /* ── PAGE SYSTEM ── */
+    .page { display: none; }
+    .page.active { display: flex; min-height: 100vh; }
+
+    /* ════════════════════════════════
+       LOGIN PAGE
+    ════════════════════════════════ */
+    #page-login {
+      align-items: center;
+      justify-content: center;
+      background: #008cff;
+      position: relative;
+    }
+    #page-login::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
+      pointer-events: none;
+      opacity: 0.4;
+    }
+    .login-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 40px 44px 36px;
+      width: 420px;
+      max-width: 94vw;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+      position: relative;
+      z-index: 1;
+      animation: fadeUp 0.55s cubic-bezier(.22,.68,0,1.2) both;
+    }
+    .logos {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .logo-placeholder { width: 58px; height: 58px; }
+    .icon-wrap {
+      width: 54px; height: 54px;
+      background: #008cff;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon-wrap svg { width: 30px; height: 30px; color: #000000; }
+    .login-card h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem;
+      color: var(--text-dark);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .login-card .subtitle {
+      text-align: center;
+      color: #008cff;
+      font-size: 0.875rem;
+      margin-bottom: 28px;
+    }
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-icon {
+      position: absolute; left: 13px;
+      width: 18px; height: 18px;
+      color: #aaa; pointer-events: none;
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
+      background: #e8e8e8;
+      border: 1.5px solid #fff;
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem; color: var(--text-dark);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input::placeholder { color: #aaa; }
+    .field input:focus {
+      border-color: #008cff;
+      box-shadow: 0 0 0 3px rgba(0,140,255,0.12);
+    }
+    .btn-masuk {
+      display: block; width: 100%;
+      margin-top: 26px; padding: 13px;
+      background: #008cff; color: #fff;
+      border: none; border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem; font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .btn-masuk:hover { background: #222; transform: translateY(-1px); }
+    .daftar-wrap { text-align: center; margin-top: 14px; }
+    .btn-daftar {
+      display: inline-block; padding: 6px 22px;
+      border: 1.5px solid #aaa; border-radius: 999px;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem; color: #008cff;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-daftar:hover { border-color: #008cff; background: rgba(0,140,255,0.06); }
+
+    /* ════════════════════════════════
+       REGISTER PAGE
+    ════════════════════════════════ */
+    #page-register {
+      align-items: center;
+      justify-content: center;
+      background: #008cff;
+    }
+    .register-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 36px 44px 32px;
+      width: 440px;
+      max-width: 94vw;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+      position: relative;
+      z-index: 1;
+      animation: fadeUp 0.55s cubic-bezier(.22,.68,0,1.2) both;
+    }
+    .register-card h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem; color: var(--text-dark);
+      text-align: center; margin-bottom: 4px;
+    }
+    .register-card .subtitle {
+      text-align: center; color: #008cff;
+      font-size: 0.875rem; margin-bottom: 24px;
+    }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.82rem; color: #008cff;
+      cursor: pointer; margin-bottom: 18px;
+      background: none; border: none;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    /* ════════════════════════════════
+       SIDEBAR (shared)
+    ════════════════════════════════ */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 24px;
+      flex-shrink: 0;
+    }
+    .sidebar-brand {
+      display: flex; align-items: center; gap: 12px;
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 16px;
+    }
+    .brand-icon {
+      width: 42px; height: 42px; background: #000;
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    }
+    .brand-icon svg { width: 22px; height: 22px; }
+    .brand-text strong { display: block; color: #fff; font-size: 1rem; font-family: 'Playfair Display', serif; }
+    .brand-text span   { font-size: 0.7rem; color: #fffefe; }
+    .sidebar nav { flex: 1; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 18px; margin: 3px 10px;
+      border-radius: 10px; cursor: pointer;
+      transition: background 0.18s;
+      color: #ccc; font-size: 0.875rem; font-weight: 500;
+      text-decoration: none; user-select: none;
+      background: none; border: none; width: calc(100% - 20px);
+      font-family: 'DM Sans', sans-serif;
+    }
+    .nav-item:hover  { background: var(--nav-hover); color: #fff; }
+    .nav-item.active { background: var(--nav-active); color: #fff; }
+    .nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .logout-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--accent); color: #fff;
+      padding: 4px 8px; border-radius: 6px;
+      font-size: 0.75rem; font-weight: 600;
+    }
+
+    /* ── MAIN PANEL ── */
+    .main {
+      flex: 1; display: flex; flex-direction: column; min-height: 100vh; overflow-y: auto;
+    }
+    .topbar {
+      background: #f0f0f0;
+      padding: 16px 28px 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #ddd;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: var(--text-dark); }
+    .topbar-sub   { font-size: 0.78rem; color: var(--text-mid); margin-top: 2px; }
+    .content { padding: 28px 32px; flex: 1; }
+
+    /* ════════════════════════════════
+       DASHBOARD
+    ════════════════════════════════ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      max-width: 660px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px 24px 20px;
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      animation: fadeUp 0.5s both;
+    }
+    .stat-top { display: flex; align-items: center; gap: 16px; }
+    .stat-icon {
+      width: 50px; height: 50px;
+      background: var(--icon-box);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stat-icon svg { width: 26px; height: 26px; stroke: #fff; }
+    .stat-number { font-family: 'Playfair Display', serif; font-size: 2.4rem; font-weight: 900; color: var(--text-dark); line-height: 1; }
+    .stat-label  { font-size: 0.82rem; font-weight: 600; color: var(--text-dark); }
+    .stat-sub    { font-size: 0.75rem; color: var(--text-light); }
+
+    /* ════════════════════════════════
+       TABLE PAGES
+    ════════════════════════════════ */
+    .btn-tambah {
+      padding: 9px 20px;
+      background: #555; color: #fff;
+      border: none; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-tambah:hover { background: #008cff; }
+    .search-wrap { position: relative; margin-bottom: 16px; }
+    .search-wrap svg {
+      position: absolute; left: 12px; top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px; color: #999; pointer-events: none;
+    }
+    .search-input {
+      width: 100%; padding: 9px 14px 9px 36px;
+      background: #fff; border: 1.5px solid #ccc;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.875rem; color: #333;
+      outline: none; transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: #008cff; }
+    .table-wrap { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    thead tr { background: #e8e8e8; }
+    thead th { padding: 12px 16px; text-align: left; font-weight: 600; color: var(--text-dark); font-size: 0.82rem; white-space: nowrap; }
+    tbody tr { border-bottom: 1px solid #f0f0f0; transition: background 0.15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #fafafa; }
+    tbody td { padding: 13px 16px; color: var(--text-dark); vertical-align: middle; }
+    td.no { color: var(--text-mid); font-weight: 600; width: 48px; }
+    td.aksi { white-space: nowrap; width: 100px; }
+    .btn-edit { border: none; border-radius: 6px; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; background: #e8e8e8; color: #008cff; }
+    .btn-dash { border: none; border-radius: 6px; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; background: #e8e8e8; color: #333; font-weight: 700; }
+    .btn-del  { border: none; border-radius: 6px; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; background: #fee; color: #c0392b; }
+    .btn-edit:hover { background: #d0d0d0; }
+    .btn-dash:hover { background: #d0d0d0; }
+    .btn-del:hover  { background: #fcc; }
+    .empty-row td { text-align: center; color: var(--text-light); padding: 32px; font-style: italic; }
+
+    /* ════════════════════════════════
+       MODALS
+    ════════════════════════════════ */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      align-items: center; justify-content: center;
+      z-index: 200;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #d4d4d4; border-radius: 16px;
+      padding: 28px 32px 24px; width: 460px; max-width: 95vw;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      animation: popIn 0.25s ease both;
+    }
+    .modal h2 { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--text-dark); margin-bottom: 20px; }
+    .modal .field { margin-bottom: 14px; }
+    .modal label  { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-dark); margin-bottom: 5px; }
+    .modal input, .modal textarea {
+      width: 100%; padding: 9px 12px;
+      background: #e8e8e8; border: 1.5px solid #bbb;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.875rem; color: #222;
+      outline: none; transition: border-color 0.2s;
+    }
+    .modal input:focus, .modal textarea:focus { border-color: #555; }
+    .modal textarea { resize: vertical; min-height: 70px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+    .btn-cancel { padding: 9px 20px; background: #aaa; color: #fff; border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+    .btn-cancel:hover { background: #888; }
+    .btn-save   { padding: 9px 20px; background: #3a3a3a; color: #fff; border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+    .btn-save:hover { background: #111; }
+    .confirm-modal { background: #d4d4d4; border-radius: 16px; padding: 28px 32px 24px; width: 360px; max-width: 95vw; box-shadow: 0 8px 32px rgba(0,0,0,0.3); animation: popIn 0.25s ease both; text-align: center; }
+    .confirm-modal p { color: var(--text-dark); font-size: 0.95rem; margin-bottom: 22px; }
+    .btn-hapus-ok { padding: 9px 24px; background: #c0392b; color: #fff; border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-weight: 600; cursor: pointer; }
+    .btn-hapus-ok:hover { background: #a93226; }
+
+    /* ── SPT PAGE ── */
+    .spt-badge {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+    }
+    .spt-badge.aktif   { background: #d4edda; color: #155724; }
+    .spt-badge.selesai { background: #cce5ff; color: #004085; }
+    .spt-badge.proses  { background: #fff3cd; color: #856404; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(20px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      from { opacity:0; transform: scale(0.95); }
+      to   { opacity:1; transform: scale(1); }
+    }
+
+    /* ── PDF UPLOAD ── */
+    .pdf-upload-area {
+      border: 2px dashed #bbb;
+      border-radius: 8px;
+      background: #f4f4f4;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      text-align: center;
+    }
+    .pdf-upload-area:hover, .pdf-upload-area.drag-over {
+      border-color: #008cff;
+      background: #e8f4ff;
+    }
+    .pdf-upload-area input[type="file"] { display: none; }
+    .pdf-upload-icon { display: block; margin: 0 auto 6px; color: #aaa; }
+    .pdf-upload-hint { font-size: 0.78rem; color: #999; }
+    .pdf-upload-hint span { color: #008cff; font-weight: 600; cursor: pointer; }
+    .pdf-preview {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #e8f4ff;
+      border: 1.5px solid #b3d9ff;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-top: 8px;
+    }
+    .pdf-preview.show { display: flex; }
+    .pdf-preview-icon { color: #c0392b; flex-shrink: 0; }
+    .pdf-preview-name { font-size: 0.82rem; color: #1a1a1a; font-weight: 500; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pdf-preview-size { font-size: 0.75rem; color: #888; flex-shrink: 0; }
+    .pdf-remove { border: none; background: none; color: #c0392b; cursor: pointer; font-size: 16px; flex-shrink: 0; padding: 0 2px; }
+    .pdf-remove:hover { color: #a93226; }
+
+    .btn-lihat-pdf {
+      display: inline-flex; align-items: center; gap: 5px;
+      border: none; border-radius: 6px;
+      padding: 0 10px; height: 30px;
+      background: #e8f4ff; color: #005ba5;
+      font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+      transition: background 0.2s;
+      text-decoration: none;
+    }
+    .btn-lihat-pdf:hover { background: #c5e3ff; }
+
+    /* ── ALERT ── */
+    .alert {
+      padding: 10px 16px; border-radius: 8px;
+      font-size: 0.875rem; margin-bottom: 16px;
+      display: none;
+    }
+    .alert.error   { background: #fee; color: #c0392b; border: 1px solid #fcc; display: block; }
+    .alert.success { background: #d4edda; color: #155724; border: 1px solid #b8dfc5; display: block; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     PAGE: LOGIN
+══════════════════════════════════════ -->
+<div id="page-login" class="page active">
+  <div class="login-card">
+    
+    <div class="logos">
+      <img src="logo dinkes.jpg" alt="Logo Banten" style="width: 58px; height: 58px; object-fit: contain;">
+
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/>
+        </svg>
+      </div>
+
+      <img src="logo dinkes.jpg" alt="Logo Banten" style="width: 58px; height: 58px; object-fit: contain;">
+    </div>
+    
+    <h1>Sistem Management Surat</h1>
+    <p class="subtitle">Masukan ke akun anda</p>
+    <div id="login-alert" class="alert"></div>
+    
+    <div class="field">
+      <label for="login-user">Username</label>
+      <div class="input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        <input type="text" id="login-user" placeholder="Masukan Username" autocomplete="username"/>
+      </div>
+    </div>
+    
+    <div class="field">
+      <label for="login-pass">Password</label>
+      <div class="input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <input type="password" id="login-pass" placeholder="Masukan Password" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()"/>
+      </div>
+    </div>
+    
+    <button class="btn-masuk" onclick="doLogin()">Masuk</button>
+    <div class="daftar-wrap">
+      <button class="btn-daftar" onclick="goTo('register')">Daftar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: REGISTER
+══════════════════════════════════════ -->
+<div id="page-register" class="page">
+  <div class="register-card">
+    <button class="back-link" onclick="goTo('login')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/>
+      </svg>
+      Kembali ke Login
+    </button>
+
+    <div class="logos" style="display: flex; justify-content: center; margin-top: 15px; margin-bottom: 5px;">
+      <img src="logo dinkes.jpg" alt="Logo Banten" style="width: 58px; height: 58px; object-fit: contain;">
+    </div>
+
+    <h1>Daftar Akun Baru</h1>
+    <p class="subtitle">Isi data berikut untuk mendaftar</p>
+    <div id="reg-alert" class="alert"></div>
+    
+    <div class="field">
+      <label>Nama Lengkap</label>
+      <div class="input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        <input type="text" id="reg-nama" placeholder="Masukan nama lengkap"/>
+      </div>
+    </div>
+    
+    <div class="field">
+      <label>Username</label>
+      <div class="input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/>
+        </svg>
+        <input type="text" id="reg-user" placeholder="Buat username"/>
+      </div>
+    </div>
+    
+    <div class="field">
+      <label>Password</label>
+      <div class="input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <input type="password" id="reg-pass" placeholder="Buat password (min. 6 karakter)"/>
+      </div>
+    </div>
+    
+    <div class="field">
+      <label>Konfirmasi Password</label>
+      <div class="input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <input type="password" id="reg-pass2" placeholder="Ulangi password" onkeydown="if(event.key==='Enter') doRegister()"/>
+      </div>
+    </div>
+    
+    <button class="btn-masuk" onclick="doRegister()">Daftar Sekarang</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: DASHBOARD
+══════════════════════════════════════ -->
+<div id="page-dashboard" class="page">
+  <aside class="sidebar" id="sb-dashboard">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/>
+        </svg>
+      </div>
+      <div class="brand-text"><strong>Sistem Surat</strong><span>manajemen</span></div>
+    </div>
+    <nav>
+      <button class="nav-item active" onclick="goTo('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="goTo('surat-masuk')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M21 3l-9 9"/><path d="M9 3H3v18h18v-6"/></svg>
+        Surat Masuk
+      </button>
+      <button class="nav-item" onclick="goTo('surat-keluar')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H3V3h6"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        Surat Keluar
+      </button>
+      <button class="nav-item" onclick="goTo('spt')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+        SPT
+      </button>
+    </nav>
+    <div style="margin: auto 10px 0;">
+      <button class="nav-item" onclick="doLogout()" style="margin-top:8px;">
+        <span class="logout-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </span>
+      </button>
+    </div>
+  </aside>
+  
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="topbar-title">Dashboard</div>
+          <div class="topbar-sub">Sistem Manajemen Surat — Selamat datang, <span id="welcome-name">Admin</span></div>
+        </div>
+        
+        <img src="logo dinkes.jpg" alt="Logo Banten" style="width: 46px; height: 46px; object-fit: contain; margin-left: 12px; border-radius: 4px;">
+        
+      </div>
+    </div>
+    
+    <div class="content">
+      <div class="stats-grid">
+        <div class="stat-card" style="animation-delay:0.05s">
+          <div class="stat-top">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M21 3l-9 9"/><path d="M9 3H3v18h18v-6"/></svg>
+            </div>
+            <span class="stat-number" id="stat-masuk">0</span>
+          </div>
+          <div class="stat-label">Total Surat Masuk</div>
+          <div class="stat-sub">Data tersimpan</div>
+        </div>
+        <div class="stat-card" style="animation-delay:0.12s">
+          <div class="stat-top">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H3V3h6"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+            </div>
+            <span class="stat-number" id="stat-keluar">0</span>
+          </div>
+          <div class="stat-label">Total Surat Keluar</div>
+          <div class="stat-sub">Data tersimpan</div>
+        </div>
+        <div class="stat-card" style="animation-delay:0.19s">
+          <div class="stat-top">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+            </div>
+            <span class="stat-number" id="stat-spt">0</span>
+          </div>
+          <div class="stat-label">Total SPT</div>
+          <div class="stat-sub">Data tersimpan</div>
+        </div>
+        <div class="stat-card" style="animation-delay:0.26s">
+          <div class="stat-top">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <span class="stat-number" id="stat-total">0</span>
+          </div>
+          <div class="stat-label">Total Semua Surat</div>
+          <div class="stat-sub">Gabungan semua data</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: SURAT MASUK
+══════════════════════════════════════ -->
+<div id="page-surat-masuk" class="page">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/>
+        </svg>
+      </div>
+      <div class="brand-text"><strong>Sistem Surat</strong><span>manajemen</span></div>
+    </div>
+    <nav>
+      <button class="nav-item" onclick="goTo('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item active" onclick="goTo('surat-masuk')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M21 3l-9 9"/><path d="M9 3H3v18h18v-6"/></svg>
+        Surat Masuk
+      </button>
+      <button class="nav-item" onclick="goTo('surat-keluar')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H3V3h6"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        Surat Keluar
+      </button>
+      <button class="nav-item" onclick="goTo('spt')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+        SPT
+      </button>
+    </nav>
+    <div style="margin: auto 10px 0;">
+      <button class="nav-item" onclick="doLogout()" style="margin-top:8px;">
+        <span class="logout-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </span>
+      </button>
+    </div>
+  </aside>
+  
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="topbar-title">Surat Masuk</div>
+          <div class="topbar-sub">Kelola Data Surat Masuk</div>
+        </div>
+        
+        <img src="logo dinkes.jpg" alt="Logo Banten" style="width: 42px; height: 42px; object-fit: contain; margin-left: 12px; border-radius: 4px;">
+        
+      </div>
+      <button class="btn-tambah" onclick="smOpenModal()">+ Tambah Surat Masuk</button>
+    </div>
+    
+    <div class="content">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="sm-search" type="text" placeholder="Pencarian" oninput="smRender()"/>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>No</th><th>Nomor Surat</th><th>Tanggal Surat</th><th>Pengirim</th><th>Perihal</th><th>File</th><th>Aksi</th></tr></thead>
+          <tbody id="sm-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="sm-modal-overlay">
+  <div class="modal">
+    <h2 id="sm-modal-title">Tambah Surat Masuk</h2>
+    <div class="field"><label>Nomor Surat</label><input type="text" id="sm-f-nomor" placeholder="SM/001/IV/2026"/></div>
+    <div class="field"><label>Tanggal Surat</label><input type="date" id="sm-f-tanggal"/></div>
+    <div class="field"><label>Pengirim</label><input type="text" id="sm-f-pengirim" placeholder="Nama instansi / pengirim"/></div>
+    <div class="field"><label>Perihal</label><textarea id="sm-f-perihal" placeholder="Isi perihal surat..."></textarea></div>
+    <div class="field">
+      <label>File Surat (PDF)</label>
+      <div class="pdf-upload-area" id="sm-drop-zone" onclick="document.getElementById('sm-f-pdf').click()" ondragover="pdfDragOver(event,'sm-drop-zone')" ondragleave="pdfDragLeave('sm-drop-zone')" ondrop="pdfDrop(event,'sm-f-pdf','sm')">
+        <input type="file" id="sm-f-pdf" accept="application/pdf" onchange="pdfSelected(this,'sm')"/>
+        <svg class="pdf-upload-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/>
+        </svg>
+        <div class="pdf-upload-hint">Drag & drop PDF di sini atau <span>klik untuk pilih file</span></div>
+      </div>
+      <div class="pdf-preview" id="sm-pdf-preview">
+        <svg class="pdf-preview-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="pdf-preview-name" id="sm-pdf-name">-</span>
+        <span class="pdf-preview-size" id="sm-pdf-size"></span>
+        <button class="pdf-remove" onclick="pdfRemove('sm')" title="Hapus file">✕</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="smCloseModal()">Batal</button>
+      <button class="btn-save"   onclick="smSave()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="sm-confirm-overlay">
+  <div class="confirm-modal">
+    <p>Yakin ingin menghapus surat ini?</p>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="btn-cancel" onclick="smCloseConfirm()">Batal</button>
+      <button class="btn-hapus-ok" onclick="smConfirmDel()">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: SURAT KELUAR
+══════════════════════════════════════ -->
+<div id="page-surat-keluar" class="page">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/>
+        </svg>
+      </div>
+      <div class="brand-text"><strong>Sistem Surat</strong><span>manajemen</span></div>
+    </div>
+    <nav>
+      <button class="nav-item" onclick="goTo('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="goTo('surat-masuk')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M21 3l-9 9"/><path d="M9 3H3v18h18v-6"/></svg>
+        Surat Masuk
+      </button>
+      <button class="nav-item active" onclick="goTo('surat-keluar')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H3V3h6"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        Surat Keluar
+      </button>
+      <button class="nav-item" onclick="goTo('spt')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+        SPT
+      </button>
+    </nav>
+    <div style="margin: auto 10px 0;">
+      <button class="nav-item" onclick="doLogout()" style="margin-top:8px;">
+        <span class="logout-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </span>
+      </button>
+    </div>
+  </aside>
+  
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="topbar-title">Surat Keluar</div>
+          <div class="topbar-sub">Kelola Data Surat Keluar</div>
+        </div>
+        
+        <img src="logo dinkes.jpg" alt="Logo Banten" style="width: 42px; height: 42px; object-fit: contain; margin-left: 12px; border-radius: 4px;">
+        
+      </div>
+      <button class="btn-tambah" onclick="skOpenModal()">+ Tambah Surat Keluar</button>
+    </div>
+    
+    <div class="content">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="sk-search" type="text" placeholder="Pencarian" oninput="skRender()"/>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>No</th><th>Nomor Surat</th><th>Tanggal Surat</th><th>Tujuan</th><th>Perihal</th><th>File</th><th>Aksi</th></tr></thead>
+          <tbody id="sk-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="sk-modal-overlay">
+  <div class="modal">
+    <h2 id="sk-modal-title">Tambah Surat Keluar</h2>
+    <div class="field"><label>Nomor Surat</label><input type="text" id="sk-f-nomor" placeholder="SK/001/IV/2026"/></div>
+    <div class="field"><label>Tanggal Surat</label><input type="date" id="sk-f-tanggal"/></div>
+    <div class="field"><label>Tujuan</label><input type="text" id="sk-f-tujuan" placeholder="Nama instansi / tujuan"/></div>
+    <div class="field"><label>Perihal</label><textarea id="sk-f-perihal" placeholder="Isi perihal surat..."></textarea></div>
+    <div class="field">
+      <label>File Surat (PDF)</label>
+      <div class="pdf-upload-area" id="sk-drop-zone" onclick="document.getElementById('sk-f-pdf').click()" ondragover="pdfDragOver(event,'sk-drop-zone')" ondragleave="pdfDragLeave('sk-drop-zone')" ondrop="pdfDrop(event,'sk-f-pdf','sk')">
+        <input type="file" id="sk-f-pdf" accept="application/pdf" onchange="pdfSelected(this,'sk')"/>
+        <svg class="pdf-upload-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/>
+        </svg>
+        <div class="pdf-upload-hint">Drag & drop PDF di sini atau <span>klik untuk pilih file</span></div>
+      </div>
+      <div class="pdf-preview" id="sk-pdf-preview">
+        <svg class="pdf-preview-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="pdf-preview-name" id="sk-pdf-name">-</span>
+        <span class="pdf-preview-size" id="sk-pdf-size"></span>
+        <button class="pdf-remove" onclick="pdfRemove('sk')" title="Hapus file">✕</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="skCloseModal()">Batal</button>
+      <button class="btn-save"   onclick="skSave()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="sk-confirm-overlay">
+  <div class="confirm-modal">
+    <p>Yakin ingin menghapus surat ini?</p>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="btn-cancel" onclick="skCloseConfirm()">Batal</button>
+      <button class="btn-hapus-ok" onclick="skConfirmDel()">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: SPT
+══════════════════════════════════════ -->
+<div id="page-spt" class="page">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/>
+        </svg>
+      </div>
+      <div class="brand-text"><strong>Sistem Surat</strong><span>manajemen</span></div>
+    </div>
+    <nav>
+      <button class="nav-item" onclick="goTo('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="goTo('surat-masuk')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M21 3l-9 9"/><path d="M9 3H3v18h18v-6"/></svg>
+        Surat Masuk
+      </button>
+      <button class="nav-item" onclick="goTo('surat-keluar')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H3V3h6"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        Surat Keluar
+      </button>
+      <button class="nav-item active" onclick="goTo('spt')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+        SPT
+      </button>
+    </nav>
+    <div style="margin: auto 10px 0;">
+      <button class="nav-item" onclick="doLogout()" style="margin-top:8px;">
+        <span class="logout-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </span>
+      </button>
+    </div>
+  </aside>
+  
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="topbar-title">SPT</div>
+          <div class="topbar-sub">Surat Perintah Tugas</div>
+        </div>
+        
+        <img src="logo dinkes.jpg" alt="Logo Banten" style="width: 42px; height: 42px; object-fit: contain; margin-left: 12px; border-radius: 4px;">
+        
+      </div>
+      <button class="btn-tambah" onclick="sptOpenModal()">+ Tambah SPT</button>
+    </div>
+    
+    <div class="content">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="spt-search" type="text" placeholder="Pencarian" oninput="sptRender()"/>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>No</th><th>Nomor SPT</th><th>Tanggal</th><th>Nama Pegawai</th><th>Keperluan</th><th>Status</th><th>File</th><th>Aksi</th></tr></thead>
+          <tbody id="spt-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="spt-modal-overlay">
+  <div class="modal">
+    <h2 id="spt-modal-title">Tambah SPT</h2>
+    <div class="field"><label>Nomor SPT</label><input type="text" id="spt-f-nomor" placeholder="SPT/001/IV/2026"/></div>
+    <div class="field"><label>Tanggal</label><input type="date" id="spt-f-tanggal"/></div>
+    <div class="field"><label>Nama Pegawai</label><input type="text" id="spt-f-nama" placeholder="Nama pegawai yang ditugaskan"/></div>
+    <div class="field"><label>Keperluan</label><textarea id="spt-f-keperluan" placeholder="Keperluan tugas..."></textarea></div>
+    <div class="field">
+      <label>Status</label>
+      <select id="spt-f-status" style="width:100%;padding:9px 12px;background:#e8e8e8;border:1.5px solid #bbb;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.875rem;color:#222;outline:none;">
+        <option value="proses">Proses</option>
+        <option value="aktif">Aktif</option>
+        <option value="selesai">Selesai</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>File SPT (PDF)</label>
+      <div class="pdf-upload-area" id="spt-drop-zone" onclick="document.getElementById('spt-f-pdf').click()" ondragover="pdfDragOver(event,'spt-drop-zone')" ondragleave="pdfDragLeave('spt-drop-zone')" ondrop="pdfDrop(event,'spt-f-pdf','spt')">
+        <input type="file" id="spt-f-pdf" accept="application/pdf" onchange="pdfSelected(this,'spt')"/>
+        <svg class="pdf-upload-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/>
+        </svg>
+        <div class="pdf-upload-hint">Drag & drop PDF di sini atau <span>klik untuk pilih file</span></div>
+      </div>
+      <div class="pdf-preview" id="spt-pdf-preview">
+        <svg class="pdf-preview-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="pdf-preview-name" id="spt-pdf-name">-</span>
+        <span class="pdf-preview-size" id="spt-pdf-size"></span>
+        <button class="pdf-remove" onclick="pdfRemove('spt')" title="Hapus file">✕</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="sptCloseModal()">Batal</button>
+      <button class="btn-save"   onclick="sptSave()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="spt-confirm-overlay">
+  <div class="confirm-modal">
+    <p>Yakin ingin menghapus SPT ini?</p>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="btn-cancel" onclick="sptCloseConfirm()">Batal</button>
+      <button class="btn-hapus-ok" onclick="sptConfirmDel()">Hapus</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+var users = [{ username:'admin', password:'admin123', nama:'Administrator' }];
+var currentUser = null;
+
+var smData = [{ id:1, nomor:'SM/001/IV/2026', tanggal:'2026-04-13', pengirim:'Kementerian Dalam Negeri', perihal:'Undangan Rapat Koordinasi', pdfName:null, pdfUrl:null }];
+var smEditId = null, smDelId = null, smCounter = 2;
+
+var skData = [{ id:1, nomor:'SK/001/IV/2026', tanggal:'2026-04-13', tujuan:'Kementerian Dalam Negeri', perihal:'Laporan Bulanan April 2026', pdfName:null, pdfUrl:null }];
+var skEditId = null, skDelId = null, skCounter = 2;
+
+var sptData = [{ id:1, nomor:'SPT/001/IV/2026', tanggal:'2026-04-13', nama:'Budi Santoso', keperluan:'Kunjungan lapangan proyek A', status:'aktif', pdfName:null, pdfUrl:null }];
+var sptEditId = null, sptDelId = null, sptCounter = 2;
+
+/* Temp PDF storage saat modal terbuka */
+var pdfTemp = { sm: null, sk: null, spt: null };
+
+/* ══════════════════════════════════════
+   PDF HELPERS
+══════════════════════════════════════ */
+function pdfFmtSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1048576).toFixed(1) + ' MB';
+}
+
+function pdfSelected(input, ns) {
+  var file = input.files[0];
+  if (!file) return;
+  if (file.type !== 'application/pdf') { alert('Hanya file PDF yang diperbolehkan.'); input.value=''; return; }
+  if (file.size > 10 * 1024 * 1024) { alert('Ukuran file maksimal 10 MB.'); input.value=''; return; }
+  var url = URL.createObjectURL(file);
+  pdfTemp[ns] = { name: file.name, size: file.size, url: url };
+  document.getElementById(ns+'-pdf-name').textContent = file.name;
+  document.getElementById(ns+'-pdf-size').textContent = pdfFmtSize(file.size);
+  document.getElementById(ns+'-pdf-preview').classList.add('show');
+}
+
+function pdfRemove(ns) {
+  pdfTemp[ns] = null;
+  document.getElementById(ns+'-f-pdf').value = '';
+  document.getElementById(ns+'-pdf-preview').classList.remove('show');
+}
+
+function pdfDragOver(e, zoneId) {
+  e.preventDefault();
+  document.getElementById(zoneId).classList.add('drag-over');
+}
+function pdfDragLeave(zoneId) {
+  document.getElementById(zoneId).classList.remove('drag-over');
+}
+function pdfDrop(e, inputId, ns) {
+  e.preventDefault();
+  document.getElementById(inputId.replace('f-pdf','drop-zone')).classList.remove('drag-over');
+  var file = e.dataTransfer.files[0];
+  if (!file) return;
+  var dt = new DataTransfer();
+  dt.items.add(file);
+  var inp = document.getElementById(inputId);
+  inp.files = dt.files;
+  pdfSelected(inp, ns);
+}
+
+function pdfLoadForEdit(ns, pdfName, pdfUrl) {
+  if (pdfName && pdfUrl) {
+    pdfTemp[ns] = { name: pdfName, url: pdfUrl, keepExisting: true };
+    document.getElementById(ns+'-pdf-name').textContent = pdfName;
+    document.getElementById(ns+'-pdf-size').textContent = '(file tersimpan)';
+    document.getElementById(ns+'-pdf-preview').classList.add('show');
+  } else {
+    pdfTemp[ns] = null;
+    document.getElementById(ns+'-f-pdf').value = '';
+    document.getElementById(ns+'-pdf-preview').classList.remove('show');
+  }
+}
+
+function makePdfBtn(pdfName, pdfUrl) {
+  if (!pdfUrl) return '<span style="color:#bbb;font-size:0.78rem;">—</span>';
+  return '<a class="btn-lihat-pdf" href="'+pdfUrl+'" target="_blank" title="'+pdfName+'">'+
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'+
+    'Lihat PDF</a>';
+}
+
+/* ══════════════════════════════════════
+   ROUTER
+══════════════════════════════════════ */
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  if (page === 'dashboard')    updateStats();
+  if (page === 'surat-masuk')  { document.getElementById('sm-search').value=''; smRender(); }
+  if (page === 'surat-keluar') { document.getElementById('sk-search').value=''; skRender(); }
+  if (page === 'spt')          { document.getElementById('spt-search').value=''; sptRender(); }
+}
+
+/* ══════════════════════════════════════
+   AUTH
+══════════════════════════════════════ */
+function doLogin() {
+  var u = document.getElementById('login-user').value.trim();
+  var p = document.getElementById('login-pass').value.trim();
+  var alert = document.getElementById('login-alert');
+  alert.className = 'alert';
+  if (!u || !p) { alert.className='alert error'; alert.textContent='Username dan password wajib diisi.'; return; }
+  var found = users.find(function(x){ return x.username===u && x.password===p; });
+  if (!found) { alert.className='alert error'; alert.textContent='Username atau password salah.'; return; }
+  currentUser = found;
+  document.getElementById('welcome-name').textContent = found.nama || found.username;
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  alert.className = 'alert';
+  goTo('dashboard');
+}
+
+function doRegister() {
+  var nama = document.getElementById('reg-nama').value.trim();
+  var u    = document.getElementById('reg-user').value.trim();
+  var p    = document.getElementById('reg-pass').value.trim();
+  var p2   = document.getElementById('reg-pass2').value.trim();
+  var alert = document.getElementById('reg-alert');
+  alert.className = 'alert';
+  if (!nama || !u || !p || !p2) { alert.className='alert error'; alert.textContent='Semua field wajib diisi.'; return; }
+  if (p.length < 6) { alert.className='alert error'; alert.textContent='Password minimal 6 karakter.'; return; }
+  if (p !== p2)     { alert.className='alert error'; alert.textContent='Password dan konfirmasi tidak cocok.'; return; }
+  if (users.find(function(x){ return x.username===u; })) { alert.className='alert error'; alert.textContent='Username sudah digunakan.'; return; }
+  users.push({ username:u, password:p, nama:nama });
+  alert.className = 'alert success';
+  alert.textContent = 'Akun berhasil dibuat! Silakan login.';
+  setTimeout(function(){ goTo('login'); document.getElementById('reg-alert').className='alert'; }, 1500);
+}
+
+function doLogout() {
+  if (confirm('Yakin ingin keluar?')) { currentUser = null; goTo('login'); }
+}
+
+/* ══════════════════════════════════════
+   DASHBOARD STATS
+══════════════════════════════════════ */
+function updateStats() {
+  document.getElementById('stat-masuk').textContent  = smData.length;
+  document.getElementById('stat-keluar').textContent = skData.length;
+  document.getElementById('stat-spt').textContent    = sptData.length;
+  document.getElementById('stat-total').textContent  = smData.length + skData.length + sptData.length;
+}
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+function fmtTgl(s) {
+  if (!s) return '-';
+  var d = new Date(s);
+  var bln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  return d.getDate() + ' ' + bln[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+/* ══════════════════════════════════════
+   SURAT MASUK CRUD
+══════════════════════════════════════ */
+function smRender() {
+  var q = document.getElementById('sm-search').value.toLowerCase();
+  var filtered = smData.filter(function(r){ return (r.nomor+r.pengirim+r.perihal+r.tanggal).toLowerCase().includes(q); });
+  var tbody = document.getElementById('sm-tbody');
+  if (!filtered.length) { tbody.innerHTML='<tr class="empty-row"><td colspan="7">Tidak ada data ditemukan.</td></tr>'; return; }
+  tbody.innerHTML = filtered.map(function(r,i){
+    return '<tr>'+
+      '<td class="no">'+(i+1)+'</td>'+
+      '<td>'+r.nomor+'</td>'+
+      '<td>'+fmtTgl(r.tanggal)+'</td>'+
+      '<td>'+r.pengirim+'</td>'+
+      '<td>'+r.perihal+'</td>'+
+      '<td>'+makePdfBtn(r.pdfName, r.pdfUrl)+'</td>'+
+      '<td class="aksi">'+
+        '<button class="btn-edit" onclick="smOpenEdit('+r.id+')">✏️</button> '+
+        '<button class="btn-dash">—</button> '+
+        '<button class="btn-del" onclick="smOpenDel('+r.id+')">🗑</button>'+
+      '</td>'+
+    '</tr>';
+  }).join('');
+}
+
+function smOpenModal() {
+  smEditId=null;
+  document.getElementById('sm-modal-title').textContent='Tambah Surat Masuk';
+  ['sm-f-nomor','sm-f-tanggal','sm-f-pengirim','sm-f-perihal'].forEach(function(id){document.getElementById(id).value='';});
+  pdfRemove('sm');
+  document.getElementById('sm-modal-overlay').classList.add('open');
+}
+
+function smOpenEdit(id) {
+  var r=smData.find(function(x){return x.id===id;}); if(!r)return;
+  smEditId=id;
+  document.getElementById('sm-modal-title').textContent='Edit Surat Masuk';
+  document.getElementById('sm-f-nomor').value=r.nomor;
+  document.getElementById('sm-f-tanggal').value=r.tanggal;
+  document.getElementById('sm-f-pengirim').value=r.pengirim;
+  document.getElementById('sm-f-perihal').value=r.perihal;
+  pdfLoadForEdit('sm', r.pdfName, r.pdfUrl);
+  document.getElementById('sm-modal-overlay').classList.add('open');
+}
+
+function smCloseModal() {
+  document.getElementById('sm-modal-overlay').classList.remove('open');
+  pdfRemove('sm');
+}
+
+function smSave() {
+  var nomor=document.getElementById('sm-f-nomor').value.trim();
+  var tanggal=document.getElementById('sm-f-tanggal').value;
+  var pengirim=document.getElementById('sm-f-pengirim').value.trim();
+  var perihal=document.getElementById('sm-f-perihal').value.trim();
+  if(!nomor||!tanggal||!pengirim||!perihal){alert('Semua field wajib diisi.');return;}
+  var pdfName = pdfTemp.sm ? pdfTemp.sm.name : null;
+  var pdfUrl  = pdfTemp.sm ? pdfTemp.sm.url  : null;
+  if(smEditId!==null){
+    smData=smData.map(function(r){
+      if(r.id!==smEditId) return r;
+      return {id:r.id,nomor:nomor,tanggal:tanggal,pengirim:pengirim,perihal:perihal,
+              pdfName: pdfTemp.sm ? pdfTemp.sm.name : r.pdfName,
+              pdfUrl:  pdfTemp.sm ? pdfTemp.sm.url  : r.pdfUrl};
+    });
+  } else {
+    smData.push({id:smCounter++,nomor:nomor,tanggal:tanggal,pengirim:pengirim,perihal:perihal,pdfName:pdfName,pdfUrl:pdfUrl});
+  }
+  document.getElementById('sm-modal-overlay').classList.remove('open');
+  pdfTemp.sm = null;
+  smRender();
+}
+
+function smOpenDel(id){ smDelId=id; document.getElementById('sm-confirm-overlay').classList.add('open'); }
+function smCloseConfirm(){ document.getElementById('sm-confirm-overlay').classList.remove('open'); smDelId=null; }
+function smConfirmDel(){ smData=smData.filter(function(r){return r.id!==smDelId;}); smCloseConfirm(); smRender(); }
+document.getElementById('sm-modal-overlay').addEventListener('click',function(e){if(e.target===this)smCloseModal();});
+document.getElementById('sm-confirm-overlay').addEventListener('click',function(e){if(e.target===this)smCloseConfirm();});
+
+/* ══════════════════════════════════════
+   SURAT KELUAR CRUD
+══════════════════════════════════════ */
+function skRender() {
+  var q = document.getElementById('sk-search').value.toLowerCase();
+  var filtered = skData.filter(function(r){ return (r.nomor+r.tujuan+r.perihal+r.tanggal).toLowerCase().includes(q); });
+  var tbody = document.getElementById('sk-tbody');
+  if (!filtered.length) { tbody.innerHTML='<tr class="empty-row"><td colspan="7">Tidak ada data ditemukan.</td></tr>'; return; }
+  tbody.innerHTML = filtered.map(function(r,i){
+    return '<tr>'+
+      '<td class="no">'+(i+1)+'</td>'+
+      '<td>'+r.nomor+'</td>'+
+      '<td>'+fmtTgl(r.tanggal)+'</td>'+
+      '<td>'+r.tujuan+'</td>'+
+      '<td>'+r.perihal+'</td>'+
+      '<td>'+makePdfBtn(r.pdfName, r.pdfUrl)+'</td>'+
+      '<td class="aksi">'+
+        '<button class="btn-edit" onclick="skOpenEdit('+r.id+')">✏️</button> '+
+        '<button class="btn-dash">—</button> '+
+        '<button class="btn-del" onclick="skOpenDel('+r.id+')">🗑</button>'+
+      '</td>'+
+    '</tr>';
+  }).join('');
+}
+
+function skOpenModal() {
+  skEditId=null;
+  document.getElementById('sk-modal-title').textContent='Tambah Surat Keluar';
+  ['sk-f-nomor','sk-f-tanggal','sk-f-tujuan','sk-f-perihal'].forEach(function(id){document.getElementById(id).value='';});
+  pdfRemove('sk');
+  document.getElementById('sk-modal-overlay').classList.add('open');
+}
+
+function skOpenEdit(id) {
+  var r=skData.find(function(x){return x.id===id;}); if(!r)return;
+  skEditId=id;
+  document.getElementById('sk-modal-title').textContent='Edit Surat Keluar';
+  document.getElementById('sk-f-nomor').value=r.nomor;
+  document.getElementById('sk-f-tanggal').value=r.tanggal;
+  document.getElementById('sk-f-tujuan').value=r.tujuan;
+  document.getElementById('sk-f-perihal').value=r.perihal;
+  pdfLoadForEdit('sk', r.pdfName, r.pdfUrl);
+  document.getElementById('sk-modal-overlay').classList.add('open');
+}
+
+function skCloseModal() {
+  document.getElementById('sk-modal-overlay').classList.remove('open');
+  pdfRemove('sk');
+}
+
+function skSave() {
+  var nomor=document.getElementById('sk-f-nomor').value.trim();
+  var tanggal=document.getElementById('sk-f-tanggal').value;
+  var tujuan=document.getElementById('sk-f-tujuan').value.trim();
+  var perihal=document.getElementById('sk-f-perihal').value.trim();
+  if(!nomor||!tanggal||!tujuan||!perihal){alert('Semua field wajib diisi.');return;}
+  if(skEditId!==null){
+    skData=skData.map(function(r){
+      if(r.id!==skEditId) return r;
+      return {id:r.id,nomor:nomor,tanggal:tanggal,tujuan:tujuan,perihal:perihal,
+              pdfName: pdfTemp.sk ? pdfTemp.sk.name : r.pdfName,
+              pdfUrl:  pdfTemp.sk ? pdfTemp.sk.url  : r.pdfUrl};
+    });
+  } else {
+    var pdfName=pdfTemp.sk?pdfTemp.sk.name:null, pdfUrl=pdfTemp.sk?pdfTemp.sk.url:null;
+    skData.push({id:skCounter++,nomor:nomor,tanggal:tanggal,tujuan:tujuan,perihal:perihal,pdfName:pdfName,pdfUrl:pdfUrl});
+  }
+  document.getElementById('sk-modal-overlay').classList.remove('open');
+  pdfTemp.sk = null;
+  skRender();
+}
+
+function skOpenDel(id){ skDelId=id; document.getElementById('sk-confirm-overlay').classList.add('open'); }
+function skCloseConfirm(){ document.getElementById('sk-confirm-overlay').classList.remove('open'); skDelId=null; }
+function skConfirmDel(){ skData=skData.filter(function(r){return r.id!==skDelId;}); skCloseConfirm(); skRender(); }
+document.getElementById('sk-modal-overlay').addEventListener('click',function(e){if(e.target===this)skCloseModal();});
+document.getElementById('sk-confirm-overlay').addEventListener('click',function(e){if(e.target===this)skCloseConfirm();});
+
+/* ══════════════════════════════════════
+   SPT CRUD
+══════════════════════════════════════ */
+function sptRender() {
+  var q = document.getElementById('spt-search').value.toLowerCase();
+  var filtered = sptData.filter(function(r){ return (r.nomor+r.nama+r.keperluan+r.tanggal).toLowerCase().includes(q); });
+  var tbody = document.getElementById('spt-tbody');
+  if (!filtered.length) { tbody.innerHTML='<tr class="empty-row"><td colspan="8">Tidak ada data ditemukan.</td></tr>'; return; }
+  tbody.innerHTML = filtered.map(function(r,i){
+    var badge='<span class="spt-badge '+r.status+'">'+r.status.charAt(0).toUpperCase()+r.status.slice(1)+'</span>';
+    return '<tr>'+
+      '<td class="no">'+(i+1)+'</td>'+
+      '<td>'+r.nomor+'</td>'+
+      '<td>'+fmtTgl(r.tanggal)+'</td>'+
+      '<td>'+r.nama+'</td>'+
+      '<td>'+r.keperluan+'</td>'+
+      '<td>'+badge+'</td>'+
+      '<td>'+makePdfBtn(r.pdfName, r.pdfUrl)+'</td>'+
+      '<td class="aksi">'+
+        '<button class="btn-edit" onclick="sptOpenEdit('+r.id+')">✏️</button> '+
+        '<button class="btn-dash">—</button> '+
+        '<button class="btn-del" onclick="sptOpenDel('+r.id+')">🗑</button>'+
+      '</td>'+
+    '</tr>';
+  }).join('');
+}
+
+function sptOpenModal() {
+  sptEditId=null;
+  document.getElementById('spt-modal-title').textContent='Tambah SPT';
+  ['spt-f-nomor','spt-f-tanggal','spt-f-nama','spt-f-keperluan'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('spt-f-status').value='proses';
+  pdfRemove('spt');
+  document.getElementById('spt-modal-overlay').classList.add('open');
+}
+
+function sptOpenEdit(id) {
+  var r=sptData.find(function(x){return x.id===id;}); if(!r)return;
+  sptEditId=id;
+  document.getElementById('spt-modal-title').textContent='Edit SPT';
+  document.getElementById('spt-f-nomor').value=r.nomor;
+  document.getElementById('spt-f-tanggal').value=r.tanggal;
+  document.getElementById('spt-f-nama').value=r.nama;
+  document.getElementById('spt-f-keperluan').value=r.keperluan;
+  document.getElementById('spt-f-status').value=r.status;
+  pdfLoadForEdit('spt', r.pdfName, r.pdfUrl);
+  document.getElementById('spt-modal-overlay').classList.add('open');
+}
+
+function sptCloseModal() {
+  document.getElementById('spt-modal-overlay').classList.remove('open');
+  pdfRemove('spt');
+}
+
+function sptSave() {
+  var nomor=document.getElementById('spt-f-nomor').value.trim();
+  var tanggal=document.getElementById('spt-f-tanggal').value;
+  var nama=document.getElementById('spt-f-nama').value.trim();
+  var keperluan=document.getElementById('spt-f-keperluan').value.trim();
+  var status=document.getElementById('spt-f-status').value;
+  if(!nomor||!tanggal||!nama||!keperluan){alert('Semua field wajib diisi.');return;}
+  if(sptEditId!==null){
+    sptData=sptData.map(function(r){
+      if(r.id!==sptEditId) return r;
+      return {id:r.id,nomor:nomor,tanggal:tanggal,nama:nama,keperluan:keperluan,status:status,
+              pdfName: pdfTemp.spt ? pdfTemp.spt.name : r.pdfName,
+              pdfUrl:  pdfTemp.spt ? pdfTemp.spt.url  : r.pdfUrl};
+    });
+  } else {
+    var pdfName=pdfTemp.spt?pdfTemp.spt.name:null, pdfUrl=pdfTemp.spt?pdfTemp.spt.url:null;
+    sptData.push({id:sptCounter++,nomor:nomor,tanggal:tanggal,nama:nama,keperluan:keperluan,status:status,pdfName:pdfName,pdfUrl:pdfUrl});
+  }
+  document.getElementById('spt-modal-overlay').classList.remove('open');
+  pdfTemp.spt = null;
+  sptRender();
+}
+
+function sptOpenDel(id){ sptDelId=id; document.getElementById('spt-confirm-overlay').classList.add('open'); }
+function sptCloseConfirm(){ document.getElementById('spt-confirm-overlay').classList.remove('open'); sptDelId=null; }
+function sptConfirmDel(){ sptData=sptData.filter(function(r){return r.id!==sptDelId;}); sptCloseConfirm(); sptRender(); }
+document.getElementById('spt-modal-overlay').addEventListener('click',function(e){if(e.target===this)sptCloseModal();});
+document.getElementById('spt-confirm-overlay').addEventListener('click',function(e){if(e.target===this)sptCloseConfirm();});
+</script>
+</body>
+</html>
